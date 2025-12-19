@@ -176,13 +176,13 @@ func ProvidePubSub(cfg *config.Config, l *slog.Logger, lc fx.Lifecycle) (pubsub.
 	var (
 		pubsubConfig  = cfg.Pubsub
 		loggerAdapter = watermill.NewSlogLogger(l)
-		factory       factory.Factory
+		pubsubFactory factory.Factory
 		err           error
 	)
 
 	switch pubsubConfig.Driver {
 	case "amqp":
-		factory, err = amqp.NewFactory(pubsubConfig.URL, loggerAdapter)
+		pubsubFactory, err = amqp.NewFactory(pubsubConfig.URL, loggerAdapter)
 		if err != nil {
 			return nil, err
 		}
@@ -203,5 +203,5 @@ func ProvidePubSub(cfg *config.Config, l *slog.Logger, lc fx.Lifecycle) (pubsub.
 		},
 	})
 
-	return pubsub.NewDefaultPubSub(router, factory)
+	return pubsub.NewDefaultPubSub(router, pubsubFactory)
 }
