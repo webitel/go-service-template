@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/webitel/webitel-go-service/infra/grpc_srv"
+	grpc_srv "github.com/webitel/go-service-template/infra/server/grpc"
 	"go.uber.org/fx"
 )
 

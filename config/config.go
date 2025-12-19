@@ -49,9 +49,8 @@ type ConsulConfig struct {
 }
 
 type PubsubConfig struct {
-	BrokerURL string `mapstructure:"broker_url"`
-	Exchange  string `mapstructure:"exchange"`
-	Queue     string `mapstructure:"queue"`
+	URL    string `mapstructure:"broker_url"`
+	Driver string `mapstructure:"broker_driver"`
 }
 
 func LoadConfig() (*Config, error) {

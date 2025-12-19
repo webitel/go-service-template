@@ -8,7 +8,7 @@ import (
 	"syscall"
 
 	"github.com/urfave/cli/v2"
-	"github.com/webitel/webitel-go-service/config"
+	"github.com/webitel/go-service-template/config"
 )
 
 func Run() error {

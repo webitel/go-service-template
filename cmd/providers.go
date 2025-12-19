@@ -5,12 +5,13 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/webitel/webitel-go-service/config"
-	"github.com/webitel/webitel-go-service/infra/consul"
-	"github.com/webitel/webitel-go-service/infra/grpc_srv"
-	"github.com/webitel/webitel-go-service/internal/model"
-	"github.com/webitel/webitel-go-service/internal/pubsub"
-	"github.com/webitel/wlog"
+	"github.com/ThreeDotsLabs/watermill"
+	"github.com/ThreeDotsLabs/watermill-amqp/v3/pkg/amqp"
+	"github.com/ThreeDotsLabs/watermill/message"
+	"github.com/webitel/go-service-template/config"
+	"github.com/webitel/go-service-template/infra/pubsub"
+	grpc_srv "github.com/webitel/go-service-template/infra/server/grpc"
+	"github.com/webitel/go-service-template/internal/model"
 	"go.uber.org/fx"
 )
 
@@ -151,38 +152,51 @@ func ProvideGrpcServer(cfg *config.Config, l *slog.Logger, lc fx.Lifecycle) (*gr
 	return s, nil
 }
 
-func ProvideCluster(cfg *config.Config, srv *grpc_srv.Server, l *slog.Logger, lc fx.Lifecycle) (*consul.Cluster, error) {
-	c := consul.NewCluster(model.ServiceName, cfg.Consul.Address, l)
-	host := srv.Host()
+//
+//func ProvideCluster(cfg *config.Config, srv *grpc_srv.Server, l *slog.Logger, lc fx.Lifecycle) (*consul.Cluster, error) {
+//	c := consul.NewCluster(model.ServiceName, cfg.Consul.Address, l)
+//	host := srv.Host()
+//
+//	lc.Append(fx.Hook{
+//		OnStart: func(ctx context.Context) error {
+//			return c.Start(cfg.Service.Id, host, srv.Port())
+//		},
+//		OnStop: func(ctx context.Context) error {
+//			c.Stop()
+//			return nil
+//		},
+//	})
+//
+//	return c, nil
+//}
 
-	lc.Append(fx.Hook{
-		OnStart: func(ctx context.Context) error {
-			return c.Start(cfg.Service.Id, host, srv.Port())
-		},
-		OnStop: func(ctx context.Context) error {
-			c.Stop()
-			return nil
-		},
-	})
+func ProvidePubSub(cfg *config.Config, l *slog.Logger, lc fx.Lifecycle) (*pubsub.Broker, error) {
+	pubsubConfig := &cfg.Pubsub
 
-	return c, nil
-}
+	watermill.NewSlogLogger(l)
 
-func ProvidePubSub(cfg *config.Config, l *slog.Logger, lc fx.Lifecycle) (*pubsub.Manager, error) {
+	var (
+		publisher  message.Publisher
+		subscriber message.Subscriber
+	)
+	switch pubsubConfig.Driver {
+	case "amqp":
+	default:
+	}
 
-	ps, err := pubsub.New(l, cfg.Pubsub.BrokerURL)
+	router, err := message.NewRouter(message.RouterConfig{}, watermill.NewSlogLogger(l))
 	if err != nil {
 		return nil, err
 	}
 
 	lc.Append(fx.Hook{
-		OnStart: func(ctx context.Context) error {
-			return ps.Start()
-		},
 		OnStop: func(ctx context.Context) error {
-			return ps.Shutdown()
+			return router.Close()
+		},
+		OnStart: func(ctx context.Context) error {
+			return router.Run(ctx)
 		},
 	})
 
-	return ps, nil
+	return pubsub.NewBroker()
 }

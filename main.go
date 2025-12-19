@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/webitel/webitel-go-service/cmd"
+	"github.com/webitel/go-service-template/cmd"
 )
 
 func main() {

@@ -1,7 +1,7 @@
 package cmd
 
 import (
-	"github.com/webitel/webitel-go-service/config"
+	"github.com/webitel/go-service-template/config"
 	"go.uber.org/fx"
 )
 
@@ -13,7 +13,6 @@ func NewApp(cfg *config.Config) *fx.App {
 			ProvideGrpcServer,
 			ProvideCluster,
 			ProvidePubSub,
-			ProvideEncrypter,
 		),
 		fx.Invoke(
 			StartGrpcServer,
