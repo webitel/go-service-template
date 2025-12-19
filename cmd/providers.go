@@ -171,7 +171,7 @@ func ProvideGrpcServer(cfg *config.Config, l *slog.Logger, lc fx.Lifecycle) (*gr
 //	return c, nil
 //}
 
-func ProvidePubSub(cfg *config.Config, l *slog.Logger, lc fx.Lifecycle) (*pubsub.PubSub, error) {
+func ProvidePubSub(cfg *config.Config, l *slog.Logger, lc fx.Lifecycle) (pubsub.PubSub, error) {
 
 	var (
 		pubsubConfig  = cfg.Pubsub
@@ -203,5 +203,5 @@ func ProvidePubSub(cfg *config.Config, l *slog.Logger, lc fx.Lifecycle) (*pubsub
 		},
 	})
 
-	return pubsub.NewPubSub(router, factory)
+	return pubsub.NewDefaultPubSub(router, factory)
 }
