@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"net/url"
 	"os"
+	"time"
 
 	"github.com/ThreeDotsLabs/watermill"
 	"github.com/ThreeDotsLabs/watermill/message"
@@ -13,6 +15,9 @@ import (
 	"github.com/webitel/go-service-template/infra/pubsub/factory"
 	"github.com/webitel/go-service-template/infra/pubsub/factory/amqp"
 	grpc_srv "github.com/webitel/go-service-template/infra/server/grpc"
+	"github.com/webitel/webitel-go-kit/infra/discovery"
+	_ "github.com/webitel/webitel-go-kit/infra/discovery/consul"
+	"github.com/webitel/wlog"
 	"go.uber.org/fx"
 )
 
@@ -171,7 +176,52 @@ func ProvideGrpcServer(cfg *config.Config, l *slog.Logger, lc fx.Lifecycle) (*gr
 //	return c, nil
 //}
 
-func ProvidePubSub(cfg *config.Config, l *slog.Logger, lc fx.Lifecycle) (pubsub.PubSub, error) {
+func ProvideSD(cfg *config.Config, log *slog.Logger, lc fx.Lifecycle) (discovery.DiscoveryProvider, error) {
+	provider, err := discovery.DefaultFactory.CreateProvider(
+		discovery.ProviderConsul,
+		log,
+		cfg.Consul.Address,
+		discovery.WithHeartbeat[discovery.DiscoveryProvider](true),
+		discovery.WithTimeout[discovery.DiscoveryProvider](time.Second*30),
+	)
+
+	if err != nil {
+		return nil, err
+	}
+
+	var si = new(discovery.ServiceInstance)
+	{
+		si.Id = cfg.Service.Id
+		si.Name = "your-service-name"
+		si.Version = version
+		si.Metadata = map[string]string{
+			"commit":         commit,
+			"commitDate":     commitDate,
+			"branch":         branch,
+			"buildTimestamp": buildTimestamp,
+		}
+		si.Endpoints = []string{(&url.URL{Scheme: "grpc", Host: cfg.Service.Address}).String()}
+	}
+
+	lc.Append(fx.Hook{
+		OnStart: func(ctx context.Context) error {
+			if err := provider.Register(ctx, si); err != nil {
+				return err
+			}
+			return nil
+		},
+		OnStop: func(ctx context.Context) error {
+			if err := provider.Deregister(ctx, si); err != nil {
+				return err
+			}
+			return nil
+		},
+	})
+
+	return provider, nil
+}
+
+func ProvidePubSub(cfg *config.Config, l *slog.Logger, lc fx.Lifecycle) (pubsub.Provider, error) {
 
 	var (
 		pubsubConfig  = cfg.Pubsub
@@ -203,5 +253,5 @@ func ProvidePubSub(cfg *config.Config, l *slog.Logger, lc fx.Lifecycle) (pubsub.
 		},
 	})
 
-	return pubsub.NewDefaultPubSub(router, pubsubFactory)
+	return pubsub.NewDefaultProvider(router, pubsubFactory)
 }

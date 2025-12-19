@@ -7,32 +7,32 @@ import (
 	"github.com/webitel/go-service-template/infra/pubsub/factory"
 )
 
-type PubSub interface {
+type Provider interface {
 	GetRouter() *message.Router
 	GetFactory() factory.Factory
 }
 
-type DefaultPubSub struct {
+type DefaultProvider struct {
 	router  *message.Router
 	factory factory.Factory
 }
 
-func NewDefaultPubSub(router *message.Router, factory factory.Factory) (PubSub, error) {
+func NewDefaultProvider(router *message.Router, factory factory.Factory) (Provider, error) {
 	if router == nil {
 		return nil, errors.New("router is required")
 	}
 	if factory == nil {
 		return nil, errors.New("factory is required")
 	}
-	return &DefaultPubSub{
+	return &DefaultProvider{
 		router:  router,
 		factory: factory,
 	}, nil
 }
 
-func (p *DefaultPubSub) GetRouter() *message.Router {
+func (p *DefaultProvider) GetRouter() *message.Router {
 	return p.router
 }
-func (p *DefaultPubSub) GetFactory() factory.Factory {
+func (p *DefaultProvider) GetFactory() factory.Factory {
 	return p.factory
 }

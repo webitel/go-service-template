@@ -6,9 +6,18 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	"github.com/urfave/cli/v2"
 	"github.com/webitel/go-service-template/config"
+)
+
+var (
+	version        = "0.0.0"
+	commit         = "hash"
+	commitDate     = time.Now().String()
+	branch         = "branch"
+	buildTimestamp = ""
 )
 
 func Run() error {
@@ -28,6 +37,12 @@ func serverCmd() *cli.Command {
 		Name:    "server",
 		Aliases: []string{"s"},
 		Usage:   "Run the gRPC server",
+		Flags: []cli.Flag{
+			&cli.StringFlag{
+				Name:  "config_file",
+				Usage: "Path to the configuration file",
+			},
+		},
 		Action: func(c *cli.Context) error {
 			cfg, err := config.LoadConfig()
 			if err != nil {

@@ -11,7 +11,7 @@ func NewApp(cfg *config.Config) *fx.App {
 			func() *config.Config { return cfg },
 			ProvideLogger,
 			ProvideGrpcServer,
-			ProvideCluster,
+			ProvideSD,
 			ProvidePubSub,
 		),
 		fx.Invoke(

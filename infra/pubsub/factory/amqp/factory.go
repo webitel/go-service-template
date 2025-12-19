@@ -9,6 +9,12 @@ import (
 	"github.com/webitel/go-service-template/infra/pubsub/factory"
 )
 
+const (
+	TopicExchangeType  = "topic"
+	FanoutExchangeType = "fanout"
+	DirectExchangeType = "direct"
+)
+
 type Factory struct {
 	url    string
 	logger watermill.LoggerAdapter
