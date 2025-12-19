@@ -150,11 +150,11 @@ func (c *Config) validate() error {
 		return fmt.Errorf("config: consul.addr is required")
 	}
 
-	if c.Pubsub.BrokerURL == "" {
+	if c.Pubsub.URL == "" {
 		return fmt.Errorf("config: pubsub.broker_url is required (use --pubsub.broker_url or PUBSUB env)")
 	}
 
-	if !strings.HasPrefix(c.Pubsub.BrokerURL, "amqp://") && !strings.HasPrefix(c.Pubsub.BrokerURL, "amqps://") {
+	if !strings.HasPrefix(c.Pubsub.URL, "amqp://") && !strings.HasPrefix(c.Pubsub.URL, "amqps://") {
 		return fmt.Errorf("config: pubsub.broker_url must start with amqp:// or amqps://")
 	}
 
