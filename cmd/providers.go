@@ -2,16 +2,17 @@ package cmd
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"os"
 
 	"github.com/ThreeDotsLabs/watermill"
-	"github.com/ThreeDotsLabs/watermill-amqp/v3/pkg/amqp"
 	"github.com/ThreeDotsLabs/watermill/message"
 	"github.com/webitel/go-service-template/config"
 	"github.com/webitel/go-service-template/infra/pubsub"
+	"github.com/webitel/go-service-template/infra/pubsub/factory"
+	"github.com/webitel/go-service-template/infra/pubsub/factory/amqp"
 	grpc_srv "github.com/webitel/go-service-template/infra/server/grpc"
-	"github.com/webitel/go-service-template/internal/model"
 	"go.uber.org/fx"
 )
 
@@ -170,25 +171,29 @@ func ProvideGrpcServer(cfg *config.Config, l *slog.Logger, lc fx.Lifecycle) (*gr
 //	return c, nil
 //}
 
-func ProvidePubSub(cfg *config.Config, l *slog.Logger, lc fx.Lifecycle) (*pubsub.Broker, error) {
-	pubsubConfig := &cfg.Pubsub
-
-	watermill.NewSlogLogger(l)
+func ProvidePubSub(cfg *config.Config, l *slog.Logger, lc fx.Lifecycle) (*pubsub.PubSub, error) {
 
 	var (
-		publisher  message.Publisher
-		subscriber message.Subscriber
+		pubsubConfig  = cfg.Pubsub
+		loggerAdapter = watermill.NewSlogLogger(l)
+		factory       factory.Factory
+		err           error
 	)
+
 	switch pubsubConfig.Driver {
 	case "amqp":
+		factory, err = amqp.NewFactory(pubsubConfig.URL, loggerAdapter)
+		if err != nil {
+			return nil, err
+		}
 	default:
+		return nil, errors.New("pubsub driver not supported")
 	}
 
-	router, err := message.NewRouter(message.RouterConfig{}, watermill.NewSlogLogger(l))
+	router, err := message.NewRouter(message.RouterConfig{}, loggerAdapter)
 	if err != nil {
 		return nil, err
 	}
-
 	lc.Append(fx.Hook{
 		OnStop: func(ctx context.Context) error {
 			return router.Close()
@@ -198,5 +203,5 @@ func ProvidePubSub(cfg *config.Config, l *slog.Logger, lc fx.Lifecycle) (*pubsub
 		},
 	})
 
-	return pubsub.NewBroker()
+	return pubsub.NewPubSub(router, factory)
 }
