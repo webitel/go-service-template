@@ -17,7 +17,11 @@ import (
 	grpc_srv "github.com/webitel/go-service-template/infra/server/grpc"
 	"github.com/webitel/webitel-go-kit/infra/discovery"
 	_ "github.com/webitel/webitel-go-kit/infra/discovery/consul"
+	otelsdk "github.com/webitel/webitel-go-kit/infra/otel/sdk"
 	"github.com/webitel/wlog"
+	"go.opentelemetry.io/contrib/bridges/otelslog"
+	"go.opentelemetry.io/otel/sdk/resource"
+	semconv "go.opentelemetry.io/otel/semconv/v1.38.0"
 	"go.uber.org/fx"
 )
 
@@ -65,6 +69,34 @@ func ProvideLogger(cfg *config.Config, lc fx.Lifecycle) (*slog.Logger, error) {
 			h = slog.NewTextHandler(f, opts)
 		}
 		handlers = append(handlers, h)
+	}
+
+	if logSettings.Otel {
+		service := resource.NewSchemaless(
+			semconv.ServiceName(ServiceName),
+			semconv.ServiceVersion(version),
+			semconv.ServiceInstanceID(cfg.Service.Id),
+			semconv.ServiceNamespace(ServiceNamespace),
+		)
+		otelHandler := otelslog.NewHandler("slog")
+
+		shutdown, err := otelsdk.Configure(context.Background(), otelsdk.WithResource(service),
+			otelsdk.WithLogBridge(
+				func() {
+					handlers = append(handlers, otelHandler)
+				},
+			),
+		)
+		if err != nil {
+			return nil, err
+		}
+
+		handlers = append(handlers)
+		lc.Append(fx.Hook{
+			OnStop: func(ctx context.Context) error {
+				return shutdown(ctx)
+			},
+		})
 	}
 
 	var finalHandler slog.Handler
@@ -192,7 +224,7 @@ func ProvideSD(cfg *config.Config, log *slog.Logger, lc fx.Lifecycle) (discovery
 	var si = new(discovery.ServiceInstance)
 	{
 		si.Id = cfg.Service.Id
-		si.Name = "your-service-name"
+		si.Name = ServiceName
 		si.Version = version
 		si.Metadata = map[string]string{
 			"commit":         commit,

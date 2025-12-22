@@ -12,6 +12,11 @@ import (
 	"github.com/webitel/go-service-template/config"
 )
 
+const (
+	ServiceName      = "yout-service-name"
+	ServiceNamespace = "webitel"
+)
+
 var (
 	version        = "0.0.0"
 	commit         = "hash"
@@ -22,7 +27,7 @@ var (
 
 func Run() error {
 	app := &cli.App{
-		Name:  "your-app",
+		Name:  ServiceName,
 		Usage: "Microservice for Webitel platform",
 		Commands: []*cli.Command{
 			serverCmd(),
