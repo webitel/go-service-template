@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	ServiceName      = "yout-service-name"
+	ServiceName      = "your-service-name"
 	ServiceNamespace = "webitel"
 )
 
