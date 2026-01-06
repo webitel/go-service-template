@@ -1,3 +1,16 @@
 package model
 
-const ServiceName = "your-service"
+import "time"
+
+const (
+	ServiceName      = "go-service-template"
+	ServiceNamespace = "webitel"
+)
+
+var (
+	Version        = "0.0.0"
+	Commit         = "hash"
+	CommitDate     = time.Now().String()
+	Branch         = "branch"
+	BuildTimestamp = ""
+)

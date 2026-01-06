@@ -125,7 +125,7 @@ func defineFlags() {
 
 func (c *Config) validate() error {
 	if c.Service.Id == "" {
-		return fmt.Errorf("config: service.id is required (use --service.id or ID env)")
+		return fmt.Errorf("config: service.id is required (use --service.id or SERVICE_ID env)")
 	}
 	if c.Service.SecretKey == "" {
 		return fmt.Errorf("config: service.secret is required (use --service.secret or SERVICE_SECRET env)")
