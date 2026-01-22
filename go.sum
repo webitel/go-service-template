@@ -239,8 +239,8 @@ github.com/subosito/gotenv v1.6.0/go.mod h1:Dk4QP5c2W3ibzajGcXpNraDfq2IrhjMIvMSW
 github.com/tv42/httpunix v0.0.0-20150427012821-b75d8614f926/go.mod h1:9ESjWnEqriFuLhtthL60Sar/7RFoluCcXsuvEwTV5KM=
 github.com/urfave/cli/v2 v2.27.7 h1:bH59vdhbjLv3LAvIu6gd0usJHgoTTPhCFib8qqOwXYU=
 github.com/urfave/cli/v2 v2.27.7/go.mod h1:CyNAG/xg+iAOg0N4MPGZqVmv2rCoP267496AOXUZjA4=
-github.com/webitel/webitel-go-kit/infra/discovery v0.0.0-20251222125635-d60448d23a82 h1:pCFdOy5Vb3yjWLlWv8umQjRrOL/ko705IvtXpEJetzs=
-github.com/webitel/webitel-go-kit/infra/discovery v0.0.0-20251222125635-d60448d23a82/go.mod h1:Uib3qB6XhOoytxFHrD8Jj5GWXIDIz2IjDVxcW7SWENE=
+github.com/webitel/webitel-go-kit/infra/discovery v0.0.0-20251224105820-8d9bcb902593 h1:YyaZO6YTeJ776MSNaRJPShaR2F+hyeACXyxa3jKskuU=
+github.com/webitel/webitel-go-kit/infra/discovery v0.0.0-20251224105820-8d9bcb902593/go.mod h1:Uib3qB6XhOoytxFHrD8Jj5GWXIDIz2IjDVxcW7SWENE=
 github.com/webitel/webitel-go-kit/infra/otel v0.0.0-20251222125635-d60448d23a82 h1:8Bha1AuR9h15yvwbP+lPrizChqhLMlRJLq0E5LJq1nU=
 github.com/webitel/webitel-go-kit/infra/otel v0.0.0-20251222125635-d60448d23a82/go.mod h1:tbGmdVdDdUbfsI2wpOoMj7dlmgwaKQFmIoAbaWPS7j4=
 github.com/webitel/webitel-go-kit/pkg/errors v0.0.0-20251222125635-d60448d23a82 h1:0WuyeTkUyUmPAWKjvNtRfuLJzzzKeVDlTjj8tzG2g1Q=
