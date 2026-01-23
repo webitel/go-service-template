@@ -61,5 +61,6 @@ func Load(connConfig config.TLSConfig, authType tls.ClientAuthType) (*tls.Config
 		Certificates: []tls.Certificate{cert},
 		ClientCAs:    caCertPool,
 		ClientAuth:   authType,
+		RootCAs:      caCertPool,
 	}, nil
 }
